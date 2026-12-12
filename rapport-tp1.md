@@ -1,7 +1,7 @@
 # Rapport de TP1 — API REST et Postman
 
 **Étudiant :** Monsif Iguider
-**Date :** 9 novembre 2026
+**Date de vérification :** 12 décembre 2026
 **API utilisée :** [DummyJSON](https://dummyjson.com)
 **Collection :** `TP1-API-REST-Postman.postman_collection.json`
 
@@ -33,7 +33,7 @@ Les requêtes utilisent `Content-Type: application/json` pour les corps JSON et 
 
 ## 4. Résultats et observations
 
-Les endpoints ont été interrogés le 9 novembre 2026. Les statuts ci-dessous sont ceux observés lors de cette vérification ; une API publique peut évoluer et les résultats peuvent varier.
+Les statuts ci-dessous proviennent de l'exécution Newman du 12 décembre 2026 avec le seuil de 500 ms. Une API publique peut évoluer et les résultats peuvent varier.
 
 | Opération | Requête | Statut observé | Observation |
 |---|---|---:|---|
@@ -70,14 +70,60 @@ Les requêtes POST, PUT, PATCH et DELETE de DummyJSON sont des **simulations**. 
 
 ## 5. Tests automatisés
 
-Des scripts Postman vérifient les codes de statut, la structure JSON et les valeurs importantes retournées. La requête de liste contient aussi un test de temps de réponse inférieur à 500 ms. Ce seuil dépend du réseau et de la charge du service distant ; un échec peut donc provenir de la latence plutôt que d'une erreur de configuration.
+Des scripts Postman vérifient les codes de statut, la structure JSON et les valeurs importantes retournées. La requête de liste teste aussi le temps de réponse : le seuil de l'environnement Postman est de 500 ms par défaut. Ce seuil dépend du réseau et de la charge du service distant ; un échec peut donc provenir de la latence plutôt que d'une erreur de configuration.
 
 La requête de création accepte les statuts `200` et `201`, car la description du TP et les API peuvent différer sur le statut exact d'une création réussie.
+
+### Exécution locale des tests
+
+Le 12 décembre 2026, `npm run test:exercice` a exécuté **11 requêtes et 22 assertions avec succès**, avec un premier GET mesuré à **353 ms**, inférieur aux 500 ms demandées. Le [relevé complet](preuves/execution-newman-500ms.txt) est conservé. Le Runner de Postman Desktop a également exécuté la collection avec l'environnement `Demo API Env` : **22 tests réussis, aucun échec**.
+
+La requête GET exécutée séparément dans Postman a réussi ses trois tests à **346 ms**, comme le montre la capture correspondante. Une autre exécution Postman, illustrant seulement la réponse JSON, a pris **506 ms**. Des exécutions antérieures à 617 ms et à 704 ms ont également échoué au test de performance. La latence dépend du réseau et de DummyJSON : une réussite ponctuelle ne garantit donc pas un temps inférieur à 500 ms à chaque essai.
+
+La commande `npm test` et le workflow GitHub Actions utilisent un seuil plus tolérant de 5 000 ms ; leur réussite ne démontre pas le respect de l'objectif pédagogique. Dans Postman et avec `npm run test:exercice`, le seuil de l'environnement reste 500 ms.
+
+Pour l'exercice des smartphones, le test vérifie que la liste n'est pas vide et que chaque produit reçu appartient à la catégorie `smartphones`. Pour l'utilisateur, il vérifie l'identifiant, le prénom, le nom et l'âge renvoyés.
 
 ## 6. Conclusion
 
 Ce TP m'a permis de pratiquer les méthodes HTTP courantes, les paramètres de requête, les en-têtes, les corps JSON, les codes de statut, les environnements Postman et les assertions JavaScript. L'API de démonstration est utile pour apprendre à construire des requêtes, mais une vraie application backend serait nécessaire pour vérifier une persistance permanente.
 
-## 7. Captures d'écran
+## 7. Captures d'écran Postman
 
-Les fichiers livrés contiennent la collection importable et les résultats observés par requête. Ajouter ici des captures d'écran prises dans Postman après import et exécution de la collection.
+Les captures ont été prises dans Postman Desktop, puis recadrées sur le contenu utile. Les trois premières montrent des requêtes envoyées individuellement ; les suivantes montrent la collection importée et son environnement.
+
+### Lecture des cinq premiers produits
+
+La réponse est `200 OK` et contient le tableau `products`. Cette exécution a pris 506 ms : elle illustre la réponse, mais ne satisfait pas le seuil de 500 ms.
+
+![GET des cinq premiers produits dans Postman](captures/01-postman-get-produits.png)
+
+### Ressource inexistante
+
+La réponse `404 Not Found` contient un message indiquant que le produit demandé est introuvable.
+
+![Réponse 404 dans Postman](captures/02-postman-404.png)
+
+### Filtrage des smartphones
+
+L'endpoint de catégorie renvoie `200 OK` et un produit dont la catégorie affichée est `smartphones`.
+
+![Filtrage des smartphones dans Postman](captures/03-postman-smartphones.png)
+
+### Tests de la première requête
+
+Les trois tests Postman sont réussis, dont le contrôle du temps de réponse de 346 ms avec l'environnement configuré à 500 ms.
+
+![Résultats des tests Postman pour la liste](captures/04-postman-tests.png)
+
+### Exécution complète dans le Runner
+
+Le Runner affiche 22 tests réussis et aucun échec. La création du produit est simulée et renvoie `201 Created`.
+
+![Résultats du Runner Postman](captures/05-postman-runner.png)
+
+### Variables d'environnement
+
+Après l'exécution, `createdProductId` contient l'identifiant `195` renvoyé pour le produit simulé. Cet identifiant illustre le stockage d'une valeur ; il ne prouve pas que le produit est enregistré durablement.
+
+![Variables de l'environnement Postman](captures/06-postman-environnement.png)

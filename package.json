@@ -1,0 +1,17 @@
+{
+  "name": "tp1-postman-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Exécution automatisée de la collection Postman du TP1",
+  "scripts": {
+    "test": "npm run test:collection -- --env-var maxResponseTimeMs=5000",
+    "test:exercice": "npm run test:collection",
+    "test:collection": "newman run TP1-API-REST-Postman.postman_collection.json -e Demo-API-Env.postman_environment.json --timeout-request 15000 --reporters cli,junit --reporter-junit-export test-results/newman.xml"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

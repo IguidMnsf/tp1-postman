@@ -1,77 +1,141 @@
-# TP1 — API REST et Postman
+# LAB1 — API REST et Postman
 
-Ce dossier contient les livrables du laboratoire :
+Ce laboratoire permet de comprendre les méthodes HTTP, les codes de réponse, les données JSON et les tests Postman. Les requêtes utilisent l'API publique [DummyJSON](https://dummyjson.com) : **aucun serveur local ni base de données ne sont nécessaires**, mais une connexion Internet est indispensable.
+
+## Contenu du dépôt
 
 - `TP1-API-REST-Postman.postman_collection.json` : collection Postman v2.1 avec les requêtes, les tests et les dossiers du TP.
 - `Demo-API-Env.postman_environment.json` : environnement Postman prêt à importer.
-- `rapport-tp1.md` : rapport des observations, également fourni en PDF.
-- `rapport-tp1.pdf` : rapport à remettre.
+- `package.json` et `package-lock.json` : commande Newman et dépendances verrouillées.
+- `.github\workflows\postman-tests.yml` : exécution des tests sur GitHub Actions.
+- `rapport-tp1.md` et `rapport-tp1.pdf` : rapport illustré, observations et interprétation des codes HTTP.
+- `captures\` : captures authentiques des requêtes, tests et variables dans Postman Desktop.
+- `preuves\execution-newman-500ms.txt` : relevé Newman au seuil de 500 ms ; `preuves\execution-newman.txt` : exécution au seuil CI.
 
-## Importer dans Postman
+## 1. Prérequis
 
-1. Dans Postman, choisissez **Import** puis importez les deux fichiers `.json`.
-2. Dans la liste des environnements, sélectionnez **Demo API Env**.
-3. Ouvrez la collection **LAB1 - Gestion Produits REST**.
-4. Exécutez les requêtes. Les scripts affichent les assertions dans **Test Results**.
-5. Pour exécuter toute la collection, utilisez le **Collection Runner**. L'ordre des requêtes est organisé par dossier.
+- Installer [Postman Desktop](https://www.postman.com/downloads/) pour explorer les requêtes graphiquement.
+- Pour lancer les tests dans un terminal, installer [Node.js](https://nodejs.org/) version 18 ou ultérieure, avec npm.
+- Installer Git pour cloner le dépôt, et disposer d'un accès Internet à `https://dummyjson.com`.
 
-L'environnement contient `baseUrl`, `productId` et `createdProductId`. La requête de création initialise `createdProductId` à partir de la réponse.
-
-## Résultats à interpréter
-
-DummyJSON est une API de démonstration : ses opérations d'ajout, de modification et de suppression sont simulées et ne constituent pas une persistance durable. Le temps de réponse peut dépasser 500 ms selon le réseau ; ce test mesure aussi la connexion utilisée pour l'exercice.
-
-Les codes HTTP observés lors de la préparation du rapport sont consignés dans `rapport-tp1.md`. Les résultats peuvent varier dans le temps ou selon le service distant.
-
-## Ouvrir les fichiers locaux avec PowerShell
-
-Pour accéder au TP1 dans un clone créé sous le dossier utilisateur :
+Dans PowerShell, vérifier les outils :
 
 ```powershell
-Set-Location "$HOME\backend-labs"
-git pull --ff-only
+node --version
+npm --version
+git --version
+```
+
+## 2. Télécharger le projet
+
+Dans PowerShell, exécuter les commandes suivantes pour créer un dossier et cloner le **dépôt autonome LAB1** :
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\Documents\Labs" | Out-Null
+Set-Location "$HOME\Documents\Labs"
+git clone https://github.com/IguidMnsf/tp1-postman.git
 Set-Location .\tp1-postman
 Get-Location
 ```
 
-Le dernier chemin doit finir par `backend-labs\tp1-postman`. Si le dépôt n'est pas encore cloné :
+Si le dépôt est déjà cloné à cet emplacement, ouvrir plutôt son dossier :
 
 ```powershell
-Set-Location $HOME
-git clone https://github.com/IguidMnsf/backend-labs.git
-Set-Location .\backend-labs\tp1-postman
+Set-Location "$HOME\Documents\Labs\tp1-postman"
+git pull --ff-only
+Get-Location
 ```
 
-## Postman expliqué simplement
+Les commandes suivantes doivent être lancées depuis le dossier contenant `package.json`. Adapter le chemin si le dépôt a été cloné ailleurs.
 
-Postman envoie une requête HTTP à un site ou à une API, puis affiche la réponse. Dans ce TP, les requêtes sont envoyées au service public DummyJSON. Aucun serveur local n'est à démarrer ; une connexion Internet est nécessaire.
+Avant Postman, tester la connectivité comme à l'étape 3 du sujet :
 
-1. Ouvre Postman et clique **Import** → **Files**.
-2. Dans le clone local, ouvrir `tp1-postman` et importer `TP1-API-REST-Postman.postman_collection.json` ainsi que `Demo-API-Env.postman_environment.json`.
-3. Dans la liste déroulante des environnements (en haut à droite), sélectionne **Demo API Env**.
-4. Dans **Collections**, ouvre **LAB1 - Gestion Produits REST**, puis déplie le dossier **Lecture (GET)**.
-5. Clique sur **1. Lister les 5 premiers produits**, puis **Send**.
-6. En bas de Postman, choisis **Body** pour voir les données JSON. Le statut attendu est `200 OK`. Ouvre **Test Results** pour lire les vérifications automatiques.
-7. Clique sur d'autres requêtes pour tester lecture, recherche, création et modification. La collection organise les exercices par dossier.
-8. Pour exécuter l'ensemble, clique sur **Run** de la collection, puis lance la séquence proposée.
+```powershell
+curl.exe -X GET "https://dummyjson.com/products?limit=5" -H "Accept: application/json"
+```
 
-Dans l'environnement **Demo API Env**, `baseUrl` doit être `https://dummyjson.com`. Ne change pas cette adresse en `localhost` : contrairement aux LAB2/LAB3/LAB5, le TP1 utilise un service public et n'a pas d'API locale.
+Le JSON contient `products`, `total`, `skip` et `limit`. Dans un navigateur, ouvrir aussi `https://dummyjson.com/products/1` pour consulter un produit.
 
-DummyJSON simule certaines écritures. Une création ou une suppression peut renvoyer un succès sans que la donnée reste enregistrée ensuite.
+## 3. Comprendre les requêtes et les réponses
 
-## Captures d'écran à remettre
+Une requête indique une **méthode**, une **URL** et éventuellement des en-têtes et un corps JSON. Une réponse contient un **statut HTTP** et généralement un corps JSON.
 
-Utiliser `Win + Shift + S`, sélectionner la zone, puis choisir **Enregistrer sous** dans la notification de capture. Enregistrer les images dans un dossier dédié, par exemple `Documents\Captures-Labs\TP1`.
+| Méthode et route | Objectif | Réponse attendue |
+|---|---|---|
+| `GET /products?limit=5` | Lister les cinq premiers produits | `200`, tableau `products` et pagination |
+| `GET /products/1` | Lire un produit | `200`, identifiant et titre |
+| `GET /products/search?q=phone` | Rechercher des produits | `200`, tableau `products` |
+| `GET /products/category/smartphones` | Filtrer une catégorie | `200`, tableau `products` |
+| `POST /products/add` | Simuler la création d'un produit | `200` ou `201`, identifiant et valeurs envoyées |
+| `POST /users/add` | Simuler la création d'un utilisateur | `200` ou `201`, identifiant et nom |
+| `PUT /products/1` | Simuler le remplacement d'un produit | `200`, valeurs mises à jour |
+| `PATCH /products/1` | Simuler la modification du prix | `200`, prix mis à jour |
+| `DELETE /products/1` | Simuler une suppression | `200` avec `isDeleted: true`, ou `204` |
+| `GET /products/99999` | Demander un produit inexistant | `404` attendu |
+| `POST /products/add` avec JSON mal formé | Tester une erreur de validation | `400` attendu |
 
-1. Dans Postman, afficher **1. Lister les 5 premiers produits**, l'URL `https://dummyjson.com`, le statut `200 OK` et le JSON de réponse.
-2. Afficher la même requête avec **Test Results** ouvert et les assertions visibles.
-3. Afficher **Demo API Env** sélectionné et la variable `baseUrl`.
-4. Facultatif : afficher les résultats du Runner après exécution de la collection.
-5. Après publication, ouvrir [le dossier TP1 sur GitHub](https://github.com/IguidMnsf/backend-labs/tree/main/tp1-postman) et capturer les livrables et le README.
+**Important :** les opérations POST, PUT, PATCH et DELETE de DummyJSON sont simulées. Une réponse réussie ne signifie pas que le changement sera conservé par le service. Ne pas envoyer de données personnelles ou de secrets dans les requêtes.
 
-Le TP1 n'a pas de serveur à déployer ni de workflow Actions. Les captures GitHub montrent que la collection et le rapport sont publiés ; les captures Postman montrent les requêtes effectivement exécutées.
+## 4. Importer et utiliser Postman
 
-## Dépannage
+1. Ouvrir Postman Desktop, cliquer sur **Import**, puis sélectionner `TP1-API-REST-Postman.postman_collection.json` et `Demo-API-Env.postman_environment.json`.
+2. Sélectionner l'environnement **Demo API Env** en haut de Postman.
+3. Dans **Collections**, ouvrir **LAB1 - Gestion Produits REST** puis **Lecture (GET)**.
+4. Ouvrir **1. Lister les 5 premiers produits** et cliquer sur **Send**.
+5. Lire le badge de statut `200 OK` et le contenu de l'onglet **Body**. Le tableau `products` contient les produits reçus.
+6. Ouvrir **Test Results** : les scripts de la collection affichent les vérifications réussies ou échouées.
+7. Exécuter les autres dossiers dans l'ordre. Pour un parcours complet, ouvrir le menu de la collection et choisir **Run collection**, puis **Run**.
+8. Après la création du produit, ouvrir l'environnement : `createdProductId` contient l'identifiant renvoyé par le script. DummyJSON simule la création ; cet identifiant ne démontre pas une persistance.
+
+L'environnement contient les variables suivantes :
+
+| Variable | Valeur initiale | Utilisation |
+|---|---|---|
+| `baseUrl` | `https://dummyjson.com` | Adresse du service distant |
+| `productId` | `1` | Produit utilisé par les lectures, modifications et suppressions simulées |
+| `createdProductId` | vide | Identifiant renseigné par le script après la création simulée |
+| `maxResponseTimeMs` | `500` | Seuil de temps de réponse du premier GET, en millisecondes |
+
+Si Postman contient déjà une ancienne version de l'environnement ou de la collection, réimporter les fichiers mis à jour. Pour modifier le seuil dans Postman, ouvrir l'environnement et changer la valeur actuelle de `maxResponseTimeMs`. Le seuil de l'exercice reste **500 ms** par défaut.
+
+## 5. Exécuter les tests automatisés avec Newman
+
+La collection contient déjà des scripts `pm.test` : Newman les exécute sans interface graphique. Depuis la racine du dépôt, installer les dépendances puis lancer la collection :
+
+```powershell
+npm ci
+npm test
+```
+
+Le résultat montre les **11 requêtes** et, avec la réponse DELETE actuelle de DummyJSON, **22 assertions**. Une réponse `400` ou `404` peut correspondre à un test réussi lorsqu'elle est attendue. Un échec de requête ou d'assertion donne un code de sortie non nul. Le rapport JUnit est créé dans `test-results\newman.xml` ; ce dossier généré n'est pas versionné. Un [relevé d'exécution locale](preuves/execution-newman.txt) est conservé dans le dépôt.
+
+Pour limiter les échecs dus à la latence du réseau et de DummyJSON, `npm test` utilise un seuil de **5 000 ms**, comme la CI. Ce résultat ne démontre pas le respect de l'objectif de 500 ms. Pour vérifier le seuil original de l'exercice :
+
+```powershell
+npm run test:exercice
+```
+
+`test:exercice` utilise la valeur de `maxResponseTimeMs` dans le fichier d'environnement, soit **500 ms** par défaut. Ce test peut échouer lorsque les autres vérifications réussissent. Le délai maximal de chaque requête reste 15 secondes. Si une requête expire ou si le service est indisponible, corriger la connexion ou réessayer ultérieurement ; ne pas considérer l'exécution comme réussie.
+
+Une exécution réelle de `npm run test:exercice` le 12 décembre 2026 a réussi 22 assertions avec un premier GET à 353 ms. Le Runner Postman a également réussi 22 tests. Les temps de réponse varient : des essais précédents à 617 ms et 704 ms ont échoué sur le test strict.
+
+## 6. Tests sur GitHub Actions
+
+Le workflow `postman-tests.yml` installe les dépendances avec `npm ci`, puis exécute la collection avec le seuil de 5 000 ms lors d'un push, d'une pull request ou d'un lancement manuel :
+
+1. Ouvrir le dépôt [IguidMnsf/tp1-postman](https://github.com/IguidMnsf/tp1-postman), puis l'onglet **Actions**.
+2. Sélectionner **Tests Postman**, puis une exécution pour afficher les étapes et les erreurs éventuelles.
+3. Dans **Artifacts**, télécharger `rapport-newman` pour consulter le rapport JUnit quand il est disponible.
+
+La CI appelle le véritable service public DummyJSON : elle dépend donc de sa disponibilité et du réseau.
+
+## 7. Captures d'écran
+
+Les captures Postman sont incluses dans le [rapport PDF](rapport-tp1.pdf) et dans `captures\`. Elles montrent notamment la liste des produits, l'erreur 404, les smartphones, les tests, le Runner et les variables.
+
+Pour refaire une capture personnelle, afficher la requête et sa réponse dans Postman, utiliser `Win + Shift + S`, sélectionner la zone, puis enregistrer l'image. Le relevé Newman et les captures du Runner correspondent à des exécutions distinctes.
+
+## 8. Dépannage
 
 **Postman indique « Could not get any response » ou une erreur réseau**
 
@@ -97,6 +161,13 @@ Le TP1 n'a pas de serveur à déployer ni de workflow Actions. Les captures GitH
 1. Lire le statut HTTP et le corps de réponse avant de relancer la requête ; les assertions peuvent dépendre de la réponse réellement reçue.
 2. Réessayer si le service distant ou le réseau a répondu lentement.
 3. Garder à l'esprit que DummyJSON simule certaines créations, modifications et suppressions. Les changements ne sont pas enregistrés de manière durable ; ce comportement est normal.
+4. Si seul le test de délai échoue, comparer le temps mesuré au seuil `maxResponseTimeMs`. Le seuil CI est plus souple et ne prouve pas l'objectif de 500 ms.
+
+**`npm` ou `newman` n'est pas reconnu**
+
+1. Installer Node.js, puis rouvrir PowerShell et vérifier `node --version` et `npm --version`.
+2. Se placer dans le dossier contenant `package.json` et exécuter `npm ci`.
+3. Lancer `npm test` : aucun Newman installé globalement n'est nécessaire.
 
 **Pour repartir proprement**
 

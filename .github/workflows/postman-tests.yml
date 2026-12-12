@@ -1,0 +1,31 @@
+name: Tests Postman
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Exécuter la collection Postman
+        run: npm test
+      - name: Conserver le rapport JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-newman
+          path: test-results/newman.xml
+          if-no-files-found: warn
+          retention-days: 7
