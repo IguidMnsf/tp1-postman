@@ -8,8 +8,9 @@ Ce laboratoire permet de comprendre les méthodes HTTP, les codes de réponse, l
 - `Demo-API-Env.postman_environment.json` : environnement Postman prêt à importer.
 - `package.json` et `package-lock.json` : commande Newman et dépendances verrouillées.
 - `.github\workflows\postman-tests.yml` : exécution des tests sur GitHub Actions.
-- `rapport-tp1.md` : rapport actualisé ; `rapport-tp1.pdf` : version antérieure du rapport. Les captures Postman restent à ajouter.
-- `preuves\execution-newman.txt` : relevé d'une exécution locale réelle avec le seuil CI.
+- `rapport-tp1.md` et `rapport-tp1.pdf` : rapport illustré, observations et interprétation des codes HTTP.
+- `captures\` : captures authentiques des requêtes, tests et variables dans Postman Desktop.
+- `preuves\execution-newman-500ms.txt` : relevé Newman au seuil de 500 ms ; `preuves\execution-newman.txt` : exécution au seuil CI.
 
 ## 1. Prérequis
 
@@ -47,6 +48,14 @@ Get-Location
 
 Les commandes suivantes doivent être lancées depuis le dossier contenant `package.json`. Adapter le chemin si le dépôt a été cloné ailleurs.
 
+Avant Postman, tester la connectivité comme à l'étape 3 du sujet :
+
+```powershell
+curl.exe -X GET "https://dummyjson.com/products?limit=5" -H "Accept: application/json"
+```
+
+Le JSON contient `products`, `total`, `skip` et `limit`. Dans un navigateur, ouvrir aussi `https://dummyjson.com/products/1` pour consulter un produit.
+
 ## 3. Comprendre les requêtes et les réponses
 
 Une requête indique une **méthode**, une **URL** et éventuellement des en-têtes et un corps JSON. Une réponse contient un **statut HTTP** et généralement un corps JSON.
@@ -76,6 +85,7 @@ Une requête indique une **méthode**, une **URL** et éventuellement des en-tê
 5. Lire le badge de statut `200 OK` et le contenu de l'onglet **Body**. Le tableau `products` contient les produits reçus.
 6. Ouvrir **Test Results** : les scripts de la collection affichent les vérifications réussies ou échouées.
 7. Exécuter les autres dossiers dans l'ordre. Pour un parcours complet, ouvrir le menu de la collection et choisir **Run collection**, puis **Run**.
+8. Après la création du produit, ouvrir l'environnement : `createdProductId` contient l'identifiant renvoyé par le script. DummyJSON simule la création ; cet identifiant ne démontre pas une persistance.
 
 L'environnement contient les variables suivantes :
 
@@ -107,28 +117,23 @@ npm run test:exercice
 
 `test:exercice` utilise la valeur de `maxResponseTimeMs` dans le fichier d'environnement, soit **500 ms** par défaut. Ce test peut échouer lorsque les autres vérifications réussissent. Le délai maximal de chaque requête reste 15 secondes. Si une requête expire ou si le service est indisponible, corriger la connexion ou réessayer ultérieurement ; ne pas considérer l'exécution comme réussie.
 
+Une exécution réelle de `npm run test:exercice` le 12 décembre 2026 a réussi 22 assertions avec un premier GET à 353 ms. Le Runner Postman a également réussi 22 tests. Les temps de réponse varient : des essais précédents à 617 ms et 704 ms ont échoué sur le test strict.
+
 ## 6. Tests sur GitHub Actions
 
-Le workflow `postman-tests.yml` installe les dépendances avec `npm ci`, puis exécute la collection avec le seuil de 5 000 ms lors d'un push, d'une pull request ou d'un lancement manuel. Après publication de ces fichiers sur GitHub :
+Le workflow `postman-tests.yml` installe les dépendances avec `npm ci`, puis exécute la collection avec le seuil de 5 000 ms lors d'un push, d'une pull request ou d'un lancement manuel :
 
 1. Ouvrir le dépôt [IguidMnsf/tp1-postman](https://github.com/IguidMnsf/tp1-postman), puis l'onglet **Actions**.
 2. Sélectionner **Tests Postman**, puis une exécution pour afficher les étapes et les erreurs éventuelles.
 3. Dans **Artifacts**, télécharger `rapport-newman` pour consulter le rapport JUnit quand il est disponible.
 
-La CI appelle le véritable service public DummyJSON : elle dépend donc de sa disponibilité et du réseau. Le workflow décrit ici n'apparaîtra pas sur GitHub tant que les fichiers n'y seront pas publiés.
+La CI appelle le véritable service public DummyJSON : elle dépend donc de sa disponibilité et du réseau.
 
-## 7. Captures d'écran à remettre
+## 7. Captures d'écran
 
-Utiliser `Win + Shift + S`, sélectionner la zone, puis choisir **Enregistrer sous** dans la notification de capture. Enregistrer les images dans un dossier dédié, par exemple `Documents\Captures-Labs\TP1`.
+Les captures Postman sont incluses dans le [rapport PDF](rapport-tp1.pdf) et dans `captures\`. Elles montrent notamment la liste des produits, l'erreur 404, les smartphones, les tests, le Runner et les variables.
 
-1. Dans Postman, afficher **1. Lister les 5 premiers produits**, l'URL `https://dummyjson.com`, le statut `200 OK` et le JSON de réponse.
-2. Afficher la même requête avec **Test Results** ouvert et les assertions visibles.
-3. Afficher **Demo API Env** sélectionné et la variable `baseUrl`.
-4. Facultatif : afficher les résultats du Runner après exécution de la collection.
-5. Après publication, ouvrir [le dépôt TP1 sur GitHub](https://github.com/IguidMnsf/tp1-postman) et capturer les livrables et le README.
-6. Après une exécution réussie sur GitHub, capturer éventuellement le workflow **Tests Postman** dans **Actions**.
-
-Les captures GitHub montrent les fichiers et, le cas échéant, les tests exécutés sur GitHub. Les captures Postman montrent les requêtes effectivement exécutées dans Postman Desktop ; un rapport Newman ne les remplace pas.
+Pour refaire une capture personnelle, afficher la requête et sa réponse dans Postman, utiliser `Win + Shift + S`, sélectionner la zone, puis enregistrer l'image. Le relevé Newman et les captures du Runner correspondent à des exécutions distinctes.
 
 ## 8. Dépannage
 
