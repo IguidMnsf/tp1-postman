@@ -70,9 +70,15 @@ Les requêtes POST, PUT, PATCH et DELETE de DummyJSON sont des **simulations**. 
 
 ## 5. Tests automatisés
 
-Des scripts Postman vérifient les codes de statut, la structure JSON et les valeurs importantes retournées. La requête de liste contient aussi un test de temps de réponse inférieur à 500 ms. Ce seuil dépend du réseau et de la charge du service distant ; un échec peut donc provenir de la latence plutôt que d'une erreur de configuration.
+Des scripts Postman vérifient les codes de statut, la structure JSON et les valeurs importantes retournées. La requête de liste teste aussi le temps de réponse : le seuil de l'environnement Postman est de 500 ms par défaut. Ce seuil dépend du réseau et de la charge du service distant ; un échec peut donc provenir de la latence plutôt que d'une erreur de configuration.
 
 La requête de création accepte les statuts `200` et `201`, car la description du TP et les API peuvent différer sur le statut exact d'une création réussie.
+
+### Exécution locale des tests
+
+Le 12 décembre 2026, `npm test` a exécuté la collection avec Newman : **11 requêtes et 22 assertions réussies**, avec un seuil de 5 000 ms pour la réponse de la première requête. Le [relevé de cette exécution](preuves/execution-newman.txt) est conservé. Une exécution distincte avec le seuil strict de 500 ms a échoué sur ce seul test de temps de réponse : le premier GET a pris 704 ms. Une exécution ultérieure de `npm run test:exercice` a réussi les 22 assertions. Ces variations montrent que le résultat dépend du réseau ; la réussite avec 5 000 ms ne prouve pas que l'objectif de 500 ms est respecté.
+
+La commande `npm run test:exercice` utilise le seuil de l'environnement, soit 500 ms par défaut. Un workflow GitHub Actions est fourni pour exécuter les tests avec le seuil plus tolérant ; aucune exécution GitHub de ce nouveau workflow n'est encore attestée. Ces résultats Newman ne sont pas des captures de Postman Desktop.
 
 ## 6. Conclusion
 

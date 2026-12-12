@@ -1,0 +1,94 @@
+
+> tp1-postman-tests@1.0.0 test
+> npm run test:collection -- --env-var maxResponseTimeMs=5000
+
+
+> tp1-postman-tests@1.0.0 test:collection
+> newman run TP1-API-REST-Postman.postman_collection.json -e Demo-API-Env.postman_environment.json --timeout-request 15000 --reporters cli,junit --reporter-junit-export test-results/newman.xml --env-var maxResponseTimeMs=5000
+
+newman
+
+LAB1 - Gestion Produits REST
+
+□ Lecture (GET)
+└ 1. Lister les 5 premiers produits
+  GET https://dummyjson.com/products?limit=5 [200 OK, 8.4kB, 1588ms]
+  √  La liste répond avec HTTP 200
+  √  La réponse contient une liste et des métadonnées
+  √  Le temps de réponse est inférieur au seuil configuré
+
+└ 2. Lire un produit par identifiant
+  GET https://dummyjson.com/products/1 [200 OK, 2.53kB, 381ms]
+  √  La lecture répond avec HTTP 200
+  √  Le produit possède un identifiant et un titre
+
+└ 3. Rechercher les produits contenant phone
+  GET https://dummyjson.com/products/search?q=phone [200 OK, 38.27kB, 335ms]
+  √  La recherche répond avec HTTP 200
+  √  La recherche renvoie un tableau products
+
+└ 4. Filtrer la catégorie smartphones
+  GET https://dummyjson.com/products/category/smartphones [200 OK, 27.01kB, 131ms]
+  √  Le filtre répond avec HTTP 200
+  √  La réponse contient un tableau products
+
+□ Création (POST)
+└ 1. Ajouter un nouveau produit (Étapes 6 et 10)
+  POST https://dummyjson.com/products/add [201 Created, 1.05kB, 126ms]
+  √  La création répond avec HTTP 200 ou 201
+  √  La réponse contient un identifiant
+  √  Les données renvoyées correspondent au produit envoyé
+  ┌
+  │ 'ID du produit simulé :', 195
+  └
+
+└ 2. Ajouter un nouvel utilisateur (Exercice étape 12)
+  POST https://dummyjson.com/users/add [201 Created, 1.73kB, 121ms]
+  √  La création utilisateur répond avec HTTP 200 ou 201
+  √  La réponse contient l'utilisateur créé
+
+□ Modification (PUT/PATCH)
+└ 1. Remplacer complètement un produit (PUT)
+  PUT https://dummyjson.com/products/1 [200 OK, 1.53kB, 144ms]
+  √  PUT répond avec HTTP 200
+  √  PUT renvoie les valeurs mises à jour
+
+└ 2. Modifier uniquement le prix (PATCH)
+  PATCH https://dummyjson.com/products/1 [200 OK, 1.54kB, 140ms]
+  √  PATCH répond avec HTTP 200
+  √  PATCH renvoie le prix modifié
+
+□ Suppression (DELETE)
+└ 1. Supprimer un produit (simulation)
+  DELETE https://dummyjson.com/products/1 [200 OK, 2.56kB, 119ms]
+  √  DELETE répond avec HTTP 200 ou 204
+  √  La réponse confirme la suppression simulée
+
+□ Erreurs et validation
+└ 1. Ressource inexistante (404)
+  GET https://dummyjson.com/products/99999 [404 Not Found, 1kB, 123ms]
+  √  Une ressource inexistante répond avec HTTP 404
+
+└ 2. Corps JSON mal formé (400)
+  POST https://dummyjson.com/products/add [400 Bad Request, 1kB, 121ms]
+  √  Un JSON mal formé est rejeté avec HTTP 400
+
+┌─────────────────────────┬─────────────────────┬─────────────────────┐
+│                         │            executed │              failed │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              iterations │                   1 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│                requests │                  11 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│            test-scripts │                  11 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│      prerequest-scripts │                   0 │                   0 │
+├─────────────────────────┼─────────────────────┼─────────────────────┤
+│              assertions │                  22 │                   0 │
+├─────────────────────────┴─────────────────────┴─────────────────────┤
+│ total run duration: 4.5s                                            │
+├─────────────────────────────────────────────────────────────────────┤
+│ total data received: 75.85kB (approx)                               │
+├─────────────────────────────────────────────────────────────────────┤
+│ average response time: 302ms [min: 119ms, max: 1588ms, s.d.: 415ms] │
+└─────────────────────────────────────────────────────────────────────┘

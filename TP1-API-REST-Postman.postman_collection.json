@@ -52,14 +52,16 @@
                   "pm.test(\"La liste répond avec HTTP 200\", function () {",
                   "  pm.response.to.have.status(200);",
                   "});",
-                  "const data = pm.response.json();",
+                  "const responseData = pm.response.json();",
                   "pm.test(\"La réponse contient une liste et des métadonnées\", function () {",
-                  "  pm.expect(data.products).to.be.an(\"array\");",
-                  "  pm.expect(data).to.have.property(\"total\");",
-                  "  pm.expect(data).to.have.property(\"limit\");",
+                  "  pm.expect(responseData.products).to.be.an(\"array\");",
+                  "  pm.expect(responseData).to.have.property(\"total\");",
+                  "  pm.expect(responseData).to.have.property(\"limit\");",
                   "});",
-                  "pm.test(\"Le temps de réponse est inférieur à 500 ms\", function () {",
-                  "  pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "pm.test(\"Le temps de réponse est inférieur au seuil configuré\", function () {",
+                  "  const limitMs = pm.environment.has(\"maxResponseTimeMs\") ? Number(pm.environment.get(\"maxResponseTimeMs\")) : 500;",
+                  "  pm.expect(limitMs, \"Seuil en millisecondes\").to.be.greaterThan(0);",
+                  "  pm.expect(pm.response.responseTime).to.be.below(limitMs);",
                   "});"
                 ]
               }
